@@ -1,0 +1,7 @@
+metric,observed,plan_expected,matches
+registrations,32593,32593,True
+students,28785,28785,True
+modules,7,7,True
+module_presentations,22,22,True
+withdrawals,10156,10156,True
+missing_withdrawal_dates,93,93,True

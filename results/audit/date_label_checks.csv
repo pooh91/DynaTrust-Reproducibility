@@ -1,0 +1,5 @@
+metric,count
+non_withdrawn_with_unregistration_date,9
+unregistration_before_registration,0
+missing_registration_date,45
+assessment_records_with_missing_score,173

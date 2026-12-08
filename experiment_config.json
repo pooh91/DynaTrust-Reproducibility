@@ -1,0 +1,321 @@
+{
+  "status": "exploratory_working_pipeline",
+  "landmarks": [
+    7,
+    14,
+    21,
+    28,
+    35,
+    42
+  ],
+  "horizon_days": 7,
+  "seeds": [
+    42,
+    123,
+    2026,
+    3407,
+    7777
+  ],
+  "forward_buffer_days": 30,
+  "bootstrap_replicates": 1000,
+  "alert_budgets_pct": [
+    1,
+    2,
+    5,
+    10,
+    20
+  ],
+  "steps": [
+    {
+      "id": "data_audit",
+      "script": "audit_oulad.py",
+      "args": [
+        "{data}",
+        "{output}/audit"
+      ]
+    },
+    {
+      "id": "strict_folds",
+      "script": "audit_splits.py",
+      "args": [
+        "{data}",
+        "{output}/audit/strict_fold_counts.csv"
+      ]
+    },
+    {
+      "id": "forward_calendar",
+      "script": "audit_forward.py",
+      "args": [
+        "{data}",
+        "{output}/audit/forward_fold_calendar.csv"
+      ]
+    },
+    {
+      "id": "landmarks",
+      "script": "build_landmarks.py",
+      "args": [
+        "{data}",
+        "{output}/features"
+      ]
+    },
+    {
+      "id": "label_sensitivity",
+      "script": "audit_sensitivity.py",
+      "args": [
+        "{data}",
+        "{output}/features/landmark_features.csv.gz",
+        "{output}/sensitivity"
+      ]
+    },
+    {
+      "id": "baseline",
+      "script": "run_baselines.py",
+      "args": [
+        "{data}",
+        "{output}/features/landmark_features.csv.gz",
+        "{output}/baselines"
+      ]
+    },
+    {
+      "id": "assessment_heuristic",
+      "script": "run_first_assessment.py",
+      "args": [
+        "{data}",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/baselines"
+      ]
+    },
+    {
+      "id": "cox",
+      "script": "run_cox.py",
+      "args": [
+        "{data}",
+        "{output}/features/landmark_features.csv.gz",
+        "{output}/baselines/fold_metrics.csv",
+        "{output}/baselines"
+      ]
+    },
+    {
+      "id": "mlp",
+      "script": "run_mlp.py",
+      "args": [
+        "{data}",
+        "{output}/features/landmark_features.csv.gz",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/baselines"
+      ]
+    },
+    {
+      "id": "tree",
+      "script": "run_tree_baselines.py",
+      "args": [
+        "{data}",
+        "{output}/features/landmark_features.csv.gz",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/baselines"
+      ]
+    },
+    {
+      "id": "boosted",
+      "script": "run_boosted_trees.py",
+      "args": [
+        "{data}",
+        "{output}/features/landmark_features.csv.gz",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/baselines"
+      ]
+    },
+    {
+      "id": "sequence",
+      "script": "run_sequence_baselines.py",
+      "args": [
+        "{data}",
+        "{output}/features/landmark_features.csv.gz",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/baselines"
+      ]
+    },
+    {
+      "id": "forward_auc",
+      "script": "forward_intervals.py",
+      "args": [
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/baselines/forward_auc_intervals.csv"
+      ]
+    },
+    {
+      "id": "mlp_auc",
+      "script": "mlp_intervals.py",
+      "args": [
+        "{output}/baselines/mlp_predictions.csv.gz",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/baselines/mlp_auc_intervals.csv"
+      ]
+    },
+    {
+      "id": "tree_auc",
+      "script": "tree_intervals.py",
+      "args": [
+        "{output}/baselines/tree_predictions.csv.gz",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/baselines/tree_auc_intervals.csv"
+      ]
+    },
+    {
+      "id": "cox_auc",
+      "script": "tree_intervals.py",
+      "args": [
+        "{output}/baselines/cox_predictions.csv.gz",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/baselines/cox_auc_intervals.csv",
+        "--models",
+        "cox_landmark"
+      ]
+    },
+    {
+      "id": "boosted_auc",
+      "script": "tree_intervals.py",
+      "args": [
+        "{output}/baselines/boosted_predictions.csv.gz",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/baselines/boosted_auc_intervals.csv",
+        "--models",
+        "xgboost_hazard",
+        "lightgbm_hazard"
+      ]
+    },
+    {
+      "id": "sequence_auc",
+      "script": "tree_intervals.py",
+      "args": [
+        "{output}/baselines/sequence_predictions.csv.gz",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/baselines/sequence_auc_intervals.csv",
+        "--models",
+        "lstm_hazard",
+        "gru_hazard",
+        "tcn_hazard"
+      ]
+    },
+    {
+      "id": "baseline_summary",
+      "script": "summarize_forward_baselines.py",
+      "args": [
+        "{output}/baselines",
+        "{output}/baselines/forward_baseline_table.csv"
+      ]
+    },
+    {
+      "id": "baseline_intervals",
+      "script": "complete_baseline_intervals.py",
+      "args": [
+        "{data}",
+        "{output}/baselines",
+        "{output}/baselines"
+      ]
+    },
+    {
+      "id": "logistic_factorial",
+      "script": "run_factorial.py",
+      "args": [
+        "{data}",
+        "{output}/features/landmark_features.csv.gz",
+        "{output}/factorial"
+      ]
+    },
+    {
+      "id": "mlp_factorial",
+      "script": "run_mlp_factorial.py",
+      "args": [
+        "{data}",
+        "{output}/features/landmark_features.csv.gz",
+        "{output}/factorial/factorial_fold_metrics.csv",
+        "{output}/factorial"
+      ]
+    },
+    {
+      "id": "calibration",
+      "script": "run_calibration.py",
+      "args": [
+        "{data}",
+        "{output}/features/landmark_features.csv.gz",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/calibration"
+      ]
+    },
+    {
+      "id": "reliability",
+      "script": "calibration_intervals.py",
+      "args": [
+        "{output}/calibration/calibrated_predictions.csv.gz",
+        "{output}/calibration"
+      ]
+    },
+    {
+      "id": "conformal",
+      "script": "run_conformal.py",
+      "args": [
+        "{data}",
+        "{output}/features/landmark_features.csv.gz",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/conformal"
+      ]
+    },
+    {
+      "id": "alert_budgets",
+      "script": "run_alert_budgets.py",
+      "args": [
+        "{data}",
+        "{output}/baselines",
+        "{output}/utility"
+      ]
+    },
+    {
+      "id": "alert_intervals",
+      "script": "alert_budget_intervals.py",
+      "args": [
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/utility/alert_budget_intervals.csv"
+      ]
+    },
+    {
+      "id": "fairness",
+      "script": "audit_fairness.py",
+      "args": [
+        "{data}",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/fairness"
+      ]
+    },
+    {
+      "id": "missing_assessments",
+      "script": "run_missing_assessments.py",
+      "args": [
+        "{data}",
+        "{output}/features/landmark_features.csv.gz",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/robustness"
+      ]
+    },
+    {
+      "id": "vle_robustness",
+      "script": "run_vle_robustness.py",
+      "args": [
+        "{data}",
+        "{output}/features/landmark_features.csv.gz",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/robustness"
+      ]
+    },
+    {
+      "id": "ablation",
+      "script": "run_ablation.py",
+      "args": [
+        "{data}",
+        "{output}/features/landmark_features.csv.gz",
+        "{output}/baselines/predictions.csv.gz",
+        "{output}/ablation"
+      ]
+    }
+  ]
+}
