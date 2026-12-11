@@ -1,6 +1,6 @@
-# DynaTrust reproducibility release candidate
+# DynaTrust reproducibility package
 
-This local release candidate contains experiment code, tests, configuration and aggregate tables.
+This repository contains experiment code, tests, configuration and aggregate tables.
 Use the Open University Learning Analytics Dataset from https://doi.org/10.24432/C5KK69.
 Download the seven official CSVs and point the pipeline at their directory.
 The upstream dataset is CC BY 4.0. Check input hashes in results/audit/dataset_audit.csv.
@@ -17,3 +17,7 @@ SciPy 1.18.1, XGBoost 3.4.1, LightGBM 4.7.0 and the PyTorch 2.9.1 CPU build.
 
 The run writes predictions and features into the run directory. Supplementary reviewer
 analyses are saved under results/reviewer_addendum. This repository contains code and aggregate evidence. Registration-level predictions are generated locally with the commands above.
+
+## Extended analyses
+
+See [instructions and aggregate results](extensions/README.md) for four-model comparisons, simultaneous budget bands, recalibration, robustness, feature stability, intervention scenarios and the separate platform inactivity analysis. The original baseline remains available at commit fc308b2.
